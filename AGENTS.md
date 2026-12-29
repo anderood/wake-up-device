@@ -64,6 +64,7 @@ routes, schema, runtime behavior, or verification commands change.
 - `src/views/passcards/view.ejs`: read-only Passcard details and current fields.
 - `src/views/passcards/form.ejs`: Passcards create/edit form and dynamic fields UI.
 - `src/views/partials/navigation.ejs`: Devices/Passcards navigation menu.
+- `src/views/partials/theme.ejs`: shared colors and typography for both sections.
 - `compose.yaml`: application and migration service definitions plus the shared
   SQLite volume.
 
@@ -206,6 +207,8 @@ Important schema behavior:
 
 ## View Behavior
 
+- The navigation highlights the current section in gold on its list, form, and
+  details pages, using the shared theme.
 - `index.ejs` displays only database-backed device values escaped by EJS.
 - Search filters active devices by `name` and `type` only.
 - Passcards search filters cards by `title` and displays 20 results per page.

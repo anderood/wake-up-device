@@ -5,35 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Editar Dispositivo</title>
   <link rel="stylesheet" href="/assets/fontawesome/css/all.min.css">
+  <%- include("../partials/theme") %>
   <style>
     :root {
-      color-scheme: dark;
-      --color-canvas: #0E1116;
-      --color-surface: #171C24;
-      --color-surface-elevated: #1D2530;
-      --color-border: #28313C;
-      --color-text-primary: #F3F1EA;
-      --color-text-secondary: #9DA8B4;
-      --color-text-tertiary: #6F7B87;
-      --color-accent-primary: #F4B942;
-      --color-accent-success: #6ED7A0;
-      --color-accent-danger: #E47E7E;
-      --font-sans: Inter, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      --font-mono: ui-monospace, "SFMono-Regular", "SF Mono", Menlo, Consolas, monospace;
-      --text-label: 11px;
-      --text-caption: 12px;
-      --text-body: 14px;
-      --text-body-large: 16px;
-      --font-weight-regular: 400;
-      --font-weight-medium: 500;
-      --font-weight-semibold: 600;
-      --font-weight-bold: 700;
       --radius-sm: 8px;
       --radius-md: 12px;
       --radius-lg: 16px;
-      font-family: var(--font-sans);
-      background: var(--color-canvas);
-      color: var(--color-text-primary);
     }
 
     * {
@@ -48,9 +25,6 @@
       margin: 0;
       min-height: 100vh;
       background: var(--color-canvas);
-      font-family: var(--font-sans);
-      -webkit-font-smoothing: antialiased;
-      -moz-osx-font-smoothing: grayscale;
     }
 
     .page {
