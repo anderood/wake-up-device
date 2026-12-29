@@ -98,12 +98,12 @@
       letter-spacing: .1em;
       text-transform: uppercase;
     }
+    tbody tr:has(.title-link) { cursor: pointer; }
     tbody tr:hover { background: var(--surface-raised); }
     tbody tr:last-child td { border-bottom: 0; }
     .title-link { color: var(--text); font-weight: 650; text-decoration: none; }
     .title-link:hover { color: var(--accent); text-decoration: underline; }
-    .groups { display: flex; flex-wrap: wrap; gap: 6px; }
-    .tag, .status {
+    .status {
       display: inline-flex;
       align-items: center;
       min-height: 25px;
@@ -157,7 +157,6 @@
       <div>
         <p class="eyebrow">Gerenciamento de credenciais</p>
         <h1>Senhas</h1>
-        <p class="subtitle">Consulte e organize senhas, acessos e informações personalizadas.</p>
       </div>
     </header>
 
@@ -180,7 +179,6 @@
         <thead>
           <tr>
             <th scope="col">Título</th>
-            <th scope="col">Grupos</th>
             <th scope="col">Campos</th>
             <th scope="col">Status</th>
             <th scope="col" class="action-cell">Ações</th>
@@ -188,21 +186,11 @@
         </thead>
         <tbody id="passwordTableBody">
           <% if (passcards.length === 0) { %>
-            <tr><td colspan="5"><div class="empty-state">Nenhuma senha encontrada.</div></td></tr>
+            <tr><td colspan="4"><div class="empty-state">Nenhuma senha encontrada.</div></td></tr>
           <% } %>
           <% passcards.forEach((passcard) => { %>
             <tr>
-              <td><a class="title-link" href="/passwords/<%= passcard.id %>/edit"><%= passcard.title %></a></td>
-              <td>
-                <div class="groups">
-                  <% if (passcard.groupLabels.length === 0) { %>
-                    <span class="tag">Nenhum grupo</span>
-                  <% } %>
-                  <% passcard.groupLabels.forEach((label) => { %>
-                    <span class="tag"><%= label %></span>
-                  <% }) %>
-                </div>
-              </td>
+              <td><a class="title-link" href="/passwords/<%= passcard.id %>/view"><%= passcard.title %></a></td>
               <td class="count"><%= passcard.fieldCount %></td>
               <td><span class="status <%= passcard.status === 1 ? "active" : "inactive" %>"><%= passcard.status === 1 ? "Ativo" : "Inativo" %></span></td>
               <td class="action-cell">
@@ -257,7 +245,7 @@
       if (!Array.isArray(items) || items.length === 0) {
         const row = document.createElement("tr");
         const cell = document.createElement("td");
-        cell.colSpan = 5;
+        cell.colSpan = 4;
         cell.innerHTML = '<div class="empty-state">Nenhuma senha encontrada.</div>';
         row.append(cell);
         tableBody.append(row);
@@ -269,21 +257,9 @@
         const titleCell = document.createElement("td");
         const title = document.createElement("a");
         title.className = "title-link";
-        title.href = `/passwords/${encodeURIComponent(password.id)}/edit`;
+        title.href = `/passwords/${encodeURIComponent(password.id)}/view`;
         title.textContent = password.title;
         titleCell.append(title);
-
-        const groupsCell = document.createElement("td");
-        const groups = document.createElement("div");
-        groups.className = "groups";
-        const labels = Array.isArray(password.groupLabels) ? password.groupLabels : [];
-        (labels.length > 0 ? labels : ["Nenhum grupo"]).forEach((label) => {
-          const tag = document.createElement("span");
-          tag.className = "tag";
-          tag.textContent = label;
-          groups.append(tag);
-        });
-        groupsCell.append(groups);
 
         const countCell = document.createElement("td");
         countCell.className = "count";
@@ -306,7 +282,7 @@
         deleteButton.title = "Excluir";
         deleteButton.innerHTML = '<i class="fa-solid fa-trash-can" aria-hidden="true"></i>';
         actionCell.append(deleteButton);
-        row.append(titleCell, groupsCell, countCell, statusCell, actionCell);
+        row.append(titleCell, countCell, statusCell, actionCell);
         tableBody.append(row);
       });
     }
@@ -331,7 +307,14 @@
 
     tableBody.addEventListener("click", async (event) => {
       const button = event.target.closest(".delete-button");
-      if (!button) return;
+      if (!button) {
+        if (event.target.closest("a, button, input, select, textarea, label")) return;
+
+        const titleLink = event.target.closest("tr")?.querySelector(".title-link");
+        if (titleLink) window.location.assign(titleLink.href);
+        return;
+      }
+
       const title = button.dataset.title || "esta senha";
       if (!window.confirm(`Excluir "${title}"? Essa ação não pode ser desfeita.`)) return;
 

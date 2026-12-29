@@ -61,6 +61,7 @@ routes, schema, runtime behavior, or verification commands change.
 - `src/views/home/add.ejs`: create form.
 - `src/views/home/edit.ejs`: edit form.
 - `src/views/passcards/list.ejs`: Passcards search, paginated list, and delete UI.
+- `src/views/passcards/view.ejs`: read-only Passcard details and current fields.
 - `src/views/passcards/form.ejs`: Passcards create/edit form and dynamic fields UI.
 - `src/views/partials/navigation.ejs`: Devices/Passcards navigation menu.
 - `compose.yaml`: application and migration service definitions plus the shared
@@ -84,13 +85,15 @@ routes, schema, runtime behavior, or verification commands change.
 - `GET /device`: placeholder endpoint that returns `501`.
 - `GET /passwords`: render the Passcards list.
 - `GET /passwords/create`: render the Passcards creation form.
+- `GET /passwords/:id/view`: render the read-only Passcard details.
 - `GET /passwords/:id/edit`: render the Passcards edit form.
-- `GET /passwords/:id`: redirect to the edit form for compatibility.
+- `GET /passwords/:id`: redirect to the details page for compatibility.
 - `GET /api`: return the current welcome JSON response.
 - `GET /api/passwords`: list passcards with title search and pagination,
   including group labels and current field counts.
 - `GET /api/passwords/:id`: return a passcard and its active decrypted fields.
-- `POST /api/passwords`: create a passcard and its validated fields.
+- `POST /api/passwords`: create a passcard and its validated fields; group IDs
+  are optional.
 - `PATCH /api/passwords/:id` and `PUT /api/passwords/:id`: update a passcard;
   submitted fields replace the active field versions.
 - `DELETE /api/passwords/:id`: permanently delete a passcard and all field
@@ -206,8 +209,17 @@ Important schema behavior:
 - `index.ejs` displays only database-backed device values escaped by EJS.
 - Search filters active devices by `name` and `type` only.
 - Passcards search filters cards by `title` and displays 20 results per page.
-- Passcards list rows display title, profile tags, current field count, active or
-  inactive status, and a confirmed permanent-delete action.
+- Passcards list rows display title, current field count, active or
+  inactive status, and a confirmed permanent-delete action. Clicking a row
+  opens its details page; the title is a link and the delete button keeps its
+  separate action.
+- The Passcard details page links back to the list and to the edit form. It
+  displays the card status, optional notes, UTC timestamps, and current field
+  values. Fields labeled `senha` or `password` (ignoring case and surrounding
+  whitespace) start masked and have individual reveal buttons. Revealed values
+  are masked again after five seconds. Inactive fields are struck through.
+  Each field has its own copy button, which copies the full value without
+  changing whether the field is masked.
 - Cards independently show Font Awesome icon actions for `Ligar` when a MAC is
   available, `Local` for a local IP and port, `Externo` for an external IP and
   port, and `Editar` for every device.
@@ -220,12 +232,13 @@ Important schema behavior:
   request and optional ping polling are in progress.
 - MAC devices receive optional online confirmation through local-IP ping polling.
 - Permanent deletion uses browser `fetch` after a confirmation dialog.
-- Passcard values are visible in the editor and persisted-value preview. When
+- Passcard values can be viewed in the editor and read-only details page. When
   `PASSCARD_ENCRYPTION_KEY` is configured, the backend stores field values
   encrypted with AES-256-GCM and decrypts them for API output.
-- Passcard forms require a title and at least one access profile. Each custom
-  field requires a label and value, has an independent active/inactive status,
-  and is ordered by its displayed position.
+- Passcard forms require a title and do not display or submit groups. Each
+  custom field requires a label and value, has an independent active/inactive
+  status, and is ordered by its displayed position. After either form saves,
+  it opens the details page with a success message.
 - Keep pages functional on desktop and mobile and preserve the existing visual
   language unless a redesign is explicitly requested.
 

@@ -16,7 +16,6 @@
       --muted: #9da8b4;
       --subtle: #6f7b87;
       --accent: #f4b942;
-      --success: #6ed7a0;
       --danger: #e47e7e;
       font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
       color: var(--text);
@@ -71,81 +70,6 @@
     input.has-error, textarea.has-error, select.has-error { border-color: var(--danger); }
     .field-error { display: block; min-height: 18px; margin-top: 5px; color: var(--danger); font-size: 13px; }
     .status-field { max-width: 320px; }
-    .profiles-picker { position: relative; }
-    .profile-control {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      width: 100%;
-      min-height: 46px;
-      padding: 7px 12px;
-      border: 1px solid var(--border);
-      border-radius: 7px;
-      background: var(--canvas);
-      color: var(--text);
-      font: inherit;
-      text-align: left;
-      cursor: pointer;
-    }
-    .profile-control:focus { border-color: var(--accent); outline: 0; }
-    .profile-control.has-error { border-color: var(--danger); }
-    .profile-summary { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; min-width: 0; }
-    .profile-placeholder { color: var(--muted); }
-    .chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      min-height: 27px;
-      padding: 3px 8px;
-      border: 1px solid color-mix(in srgb, var(--accent) 55%, var(--border));
-      border-radius: 999px;
-      background: color-mix(in srgb, var(--accent) 10%, transparent);
-      color: var(--text);
-      font-size: 13px;
-    }
-    .chip-remove {
-      display: inline-grid;
-      place-items: center;
-      width: 18px;
-      height: 18px;
-      padding: 0;
-      border: 0;
-      border-radius: 50%;
-      background: transparent;
-      color: var(--muted);
-      cursor: pointer;
-    }
-    .chip-remove:hover { color: var(--danger); }
-    .profile-menu {
-      position: absolute;
-      z-index: 2;
-      top: calc(100% + 6px);
-      right: 0;
-      left: 0;
-      display: grid;
-      gap: 2px;
-      padding: 8px;
-      border: 1px solid var(--border);
-      border-radius: 7px;
-      background: var(--surface-raised);
-      box-shadow: 0 12px 30px rgb(0 0 0 / 30%);
-    }
-    .profile-option {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-      padding: 9px 8px;
-      border-radius: 5px;
-      color: var(--text);
-      cursor: pointer;
-    }
-    .profile-option:hover { background: var(--surface); }
-    .profile-option input { width: 16px; min-height: 16px; accent-color: var(--accent); }
-    .profile-actions { display: flex; justify-content: flex-end; margin-top: 4px; }
-    .clear-profiles { min-height: 32px; padding: 0 8px; border: 0; background: transparent; color: var(--muted); cursor: pointer; }
-    .clear-profiles:hover { color: var(--text); }
-    .help-text { margin: -8px 0 0; color: var(--muted); font-size: 13px; line-height: 1.55; }
     .fields-section { margin-top: 18px; }
     .section-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
     .section-heading h2 { margin: 0; font-size: 1.15rem; }
@@ -191,7 +115,6 @@
     .empty-fields { padding: 26px; border: 1px dashed var(--border); color: var(--muted); text-align: center; }
     .form-actions { display: flex; justify-content: flex-start; gap: 12px; margin-top: 22px; }
     .notice { margin: 0 0 18px; padding: 12px 14px; border-radius: 7px; font-size: 14px; }
-    .notice.success { border: 1px solid var(--success); background: color-mix(in srgb, var(--success) 12%, transparent); color: var(--success); }
     .notice.error { border: 1px solid var(--danger); background: color-mix(in srgb, var(--danger) 12%, transparent); color: var(--danger); }
     @media (max-width: 760px) {
       main { width: min(100% - 32px, 1060px); padding-top: 24px; }
@@ -217,12 +140,8 @@
 
     <header class="page-header">
       <p class="eyebrow"><%= password ? "Editar senha" : "Cadastrar senha" %></p>
-      <h1><%= password ? "EDITAR SENHA" : "CADASTRAR SENHA" %></h1>
     </header>
 
-    <% if (successMessage) { %>
-      <p class="notice success" role="status"><%= successMessage %></p>
-    <% } %>
     <p class="notice error" id="formError" role="alert" hidden></p>
 
     <form class="form-card" id="credentialForm" novalidate>
@@ -246,28 +165,6 @@
           </select>
           <small class="field-error" data-error-for="status"></small>
         </label>
-        <div>
-          <span class="field-label">Perfis com acesso <span class="required">*</span></span>
-          <div class="profiles-picker" id="profilesPicker">
-            <button class="profile-control" id="profileControl" type="button" aria-expanded="false" aria-controls="profileMenu">
-              <span class="profile-summary" id="profileSummary"></span>
-              <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
-            </button>
-            <div class="profile-menu" id="profileMenu" hidden>
-              <% profileOptions.forEach((profile) => { %>
-                <label class="profile-option">
-                  <input type="checkbox" value="<%= profile.id %>" data-label="<%= profile.label %>">
-                  <span><%= profile.label %></span>
-                </label>
-              <% }) %>
-              <div class="profile-actions">
-                <button class="clear-profiles" id="clearProfiles" type="button">Limpar seleção</button>
-              </div>
-            </div>
-          </div>
-          <small class="field-error" data-error-for="groups"></small>
-          <p class="help-text">Apenas administradores com um desses perfis (e com role 'admin' ou 'colaborador') poderão acessar esta senha. Superadmins têm acesso irrestrito.</p>
-        </div>
       </section>
     </form>
 
@@ -290,9 +187,9 @@
     </div>
   </main>
   <script>
-    const initialPassword = <%- JSON.stringify(password).replace(/</g, "\\u003c") %>;
-    const profileOptions = <%- JSON.stringify(profileOptions).replace(/</g, "\\u003c") %>;
-    const isEdit = Boolean(initialPassword);
+    const passwordId = <%= password ? password.id : "null" %>;
+    const initialFields = <%- JSON.stringify(password ? password.fields : []).replace(/</g, "\\u003c") %>;
+    const isEdit = passwordId !== null;
     const form = document.querySelector("#credentialForm");
     const titleInput = document.querySelector("#title");
     const notesInput = document.querySelector("#notes");
@@ -302,73 +199,11 @@
     const saveButton = document.querySelector("#saveButton");
     const formError = document.querySelector("#formError");
     const backLink = document.querySelector("#backLink");
-    const profileControl = document.querySelector("#profileControl");
-    const profileMenu = document.querySelector("#profileMenu");
-    const profileSummary = document.querySelector("#profileSummary");
-    const clearProfilesButton = document.querySelector("#clearProfiles");
     let dirty = false;
     let nextFieldKey = 1;
 
     function markDirty() {
       dirty = true;
-    }
-
-    function parseGroups(value) {
-      if (Array.isArray(value)) return value.map(Number).filter(Number.isInteger);
-      if (typeof value !== "string") return [];
-      try {
-        const parsed = JSON.parse(value);
-        return Array.isArray(parsed) ? parsed.map(Number).filter(Number.isInteger) : [];
-      } catch {
-        return [];
-      }
-    }
-
-    function selectedGroups() {
-      return [...profileMenu.querySelectorAll('input[type="checkbox"]:checked')].map((input) => Number(input.value));
-    }
-
-    function renderProfileSummary() {
-      profileSummary.replaceChildren();
-      const selected = [...profileMenu.querySelectorAll('input[type="checkbox"]:checked')];
-      if (selected.length === 0) {
-        const placeholder = document.createElement("span");
-        placeholder.className = "profile-placeholder";
-        placeholder.textContent = "Selecione um ou mais perfis";
-        profileSummary.append(placeholder);
-        return;
-      }
-
-      selected.forEach((input) => {
-        const chip = document.createElement("span");
-        chip.className = "chip";
-        chip.append(document.createTextNode(input.dataset.label || input.value));
-        const remove = document.createElement("button");
-        remove.className = "chip-remove";
-        remove.type = "button";
-        remove.innerHTML = '<i class="fa-solid fa-xmark" aria-hidden="true"></i>';
-        remove.setAttribute("aria-label", `Remover ${input.dataset.label || "perfil"}`);
-        remove.addEventListener("click", (event) => {
-          event.stopPropagation();
-          input.checked = false;
-          renderProfileSummary();
-          markDirty();
-        });
-        chip.append(remove);
-        profileSummary.append(chip);
-      });
-    }
-
-    function setSelectedGroups(groups) {
-      const selected = new Set(groups);
-      profileMenu.querySelectorAll('input[type="checkbox"]').forEach((input) => {
-        input.checked = selected.has(Number(input.value));
-        input.addEventListener("change", () => {
-          renderProfileSummary();
-          markDirty();
-        });
-      });
-      renderProfileSummary();
     }
 
     function clearErrors() {
@@ -388,7 +223,6 @@
       if (error) error.textContent = message;
       const input = document.querySelector(`#${name}`);
       if (input) input.classList.add("has-error");
-      if (name === "groups") profileControl.classList.add("has-error");
     }
 
     function fieldError(card, selector, message) {
@@ -514,10 +348,6 @@
         setError("title", "Informe o título.");
         valid = false;
       }
-      if (selectedGroups().length === 0) {
-        setError("groups", "Selecione pelo menos um perfil.");
-        valid = false;
-      }
 
       const fields = collectFields();
       fields.forEach((field, index) => {
@@ -578,12 +408,11 @@
         title: titleInput.value,
         obs: notesInput.value,
         status: Number(statusInput.value),
-        groups: selectedGroups(),
         fields: collectFields()
       };
 
       try {
-        const response = await fetch(isEdit ? `/api/passwords/${encodeURIComponent(initialPassword.id)}` : "/api/passwords", {
+        const response = await fetch(isEdit ? `/api/passwords/${encodeURIComponent(passwordId)}` : "/api/passwords", {
           method: isEdit ? "PATCH" : "POST",
           headers: { "Content-Type": "application/json", Accept: "application/json" },
           body: JSON.stringify(payload)
@@ -594,7 +423,7 @@
         }
         const result = await response.json();
         dirty = false;
-        window.location.href = `/passwords/${encodeURIComponent(result.password.id)}/edit?saved=1`;
+        window.location.href = `/passwords/${encodeURIComponent(result.password.id)}/view?saved=1`;
       } catch (error) {
         showGeneralError(error instanceof Error ? error.message : "Não foi possível salvar a senha.");
       } finally {
@@ -603,22 +432,6 @@
       }
     }
 
-    profileControl.addEventListener("click", () => {
-      const open = profileMenu.hidden;
-      profileMenu.hidden = !open;
-      profileControl.setAttribute("aria-expanded", String(open));
-    });
-    clearProfilesButton.addEventListener("click", () => {
-      profileMenu.querySelectorAll('input[type="checkbox"]').forEach((input) => { input.checked = false; });
-      renderProfileSummary();
-      markDirty();
-    });
-    document.addEventListener("click", (event) => {
-      if (!event.target.closest("#profilesPicker")) {
-        profileMenu.hidden = true;
-        profileControl.setAttribute("aria-expanded", "false");
-      }
-    });
     addFieldButton.addEventListener("click", () => {
       const fields = collectFields();
       fields.push({ type: "", value: "", status: 1 });
@@ -640,8 +453,7 @@
       event.returnValue = "";
     });
 
-    setSelectedGroups(parseGroups(initialPassword?.groups));
-    renderFields(Array.isArray(initialPassword?.fields) ? initialPassword.fields : []);
+    renderFields(initialFields);
   </script>
 </body>
 </html>

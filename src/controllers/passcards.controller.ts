@@ -116,7 +116,8 @@ function normalizeGroups(value: unknown): number[] | null {
         return null;
     }
 
-    return parseStoredGroups(value);
+    const groups = parseStoredGroups(value);
+    return value.length > 0 && groups.length === 0 ? null : groups;
 }
 
 function groupLabels(groups: unknown): string[] {
@@ -125,6 +126,21 @@ function groupLabels(groups: unknown): string[] {
         const profile = PROFILE_OPTIONS.find((item) => item.id === id);
         return profile ? [profile.label] : [];
     });
+}
+
+function formatPasscardDate(value: unknown) {
+    if (!(value instanceof Date) && typeof value !== "string") {
+        return null;
+    }
+
+    const date = value instanceof Date ? value : new Date(value);
+    if (!Number.isFinite(date.getTime())) {
+        return null;
+    }
+
+    const iso = date.toISOString();
+    const [year, month, day] = iso.slice(0, 10).split("-");
+    return { iso, label: `${day}/${month}/${year} às ${iso.slice(11, 19)} UTC` };
 }
 
 function normalizeFields(value: unknown): { fields: PasscardFieldInput[]; errors: ValidationErrors } {
@@ -302,9 +318,7 @@ export default class PasscardsController {
     async webCreate(_req: Request, res: Response) {
         return res.render("passcards/form", {
             password: null,
-            profileOptions: PROFILE_OPTIONS,
-            currentSection: "passcards",
-            successMessage: null
+            currentSection: "passcards"
         });
     }
 
@@ -323,9 +337,7 @@ export default class PasscardsController {
 
             return res.render("passcards/form", {
                 password,
-                profileOptions: PROFILE_OPTIONS,
-                currentSection: "passcards",
-                successMessage: req.query.saved === "1" ? "Senha salva com sucesso." : null
+                currentSection: "passcards"
             });
         } catch (error) {
             console.error("Nao foi possivel carregar o passcard.", error);
@@ -339,7 +351,33 @@ export default class PasscardsController {
             return res.status(400).send("Password card not found.");
         }
 
-        return res.redirect(`/passwords/${id}/edit`);
+        try {
+            const password = await this.findPassword(id);
+            if (!password) {
+                return res.status(404).send("Password card not found.");
+            }
+
+            res.set("Cache-Control", "no-store");
+            return res.render("passcards/view", {
+                password,
+                createdAt: formatPasscardDate(password.date_created),
+                updatedAt: formatPasscardDate(password.date_updated),
+                currentSection: "passcards",
+                successMessage: req.query.saved === "1" ? "Senha salva com sucesso." : null
+            });
+        } catch (error) {
+            console.error("Nao foi possivel carregar o passcard.", error);
+            return res.status(500).send("Nao foi possivel carregar o passcard.");
+        }
+    }
+
+    webRedirect(req: Request, res: Response) {
+        const id = parsePasscardId(req.params.id);
+        if (id === null) {
+            return res.status(400).send("Password card not found.");
+        }
+
+        return res.redirect(`/passwords/${id}/view`);
     }
 
     async list(req: Request, res: Response) {
@@ -378,7 +416,7 @@ export default class PasscardsController {
         const errors: ValidationErrors = {};
         const title = typeof body.title === "string" ? body.title.trim() : "";
         const status = parseStatus(body.status, 1);
-        const groups = normalizeGroups(body.groups);
+        const groups = "groups" in body ? normalizeGroups(body.groups) : [];
         const fieldsResult = "fields" in body
             ? normalizeFields(body.fields)
             : { fields: [], errors: {} };
@@ -393,8 +431,8 @@ export default class PasscardsController {
             errors.status = "Selecione um status válido.";
         }
 
-        if (groups === null || groups.length === 0) {
-            errors.groups = "Selecione pelo menos um perfil.";
+        if (groups === null) {
+            errors.groups = "Informe uma lista válida de grupos.";
         }
 
         Object.assign(errors, fieldsResult.errors);

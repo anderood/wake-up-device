@@ -1,0 +1,329 @@
+<%
+  function isPasswordLabel(label) {
+    const normalized = label.trim().toLowerCase();
+    return normalized === "senha" || normalized === "password";
+  }
+%>
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= password.title %> | Senhas | Wake Up Device</title>
+  <link rel="stylesheet" href="/assets/fontawesome/css/all.min.css">
+  <style>
+    :root {
+      color-scheme: dark;
+      --canvas: #0e1116;
+      --surface: #171c24;
+      --surface-raised: #1d2530;
+      --color-border: #28313c;
+      --color-text-primary: #f3f1ea;
+      --color-text-secondary: #9da8b4;
+      --color-accent-primary: #f4b942;
+      --text-body: 1rem;
+      --font-weight-semibold: 600;
+      --success: #6ed7a0;
+      --blue: #2563eb;
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+      color: var(--color-text-primary);
+      background: var(--canvas);
+    }
+
+    * { box-sizing: border-box; }
+    body { min-width: 320px; min-height: 100vh; margin: 0; }
+    main { width: min(1060px, calc(100% - 48px)); margin: 0 auto; padding: 32px 0 64px; }
+    .actions, .details-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .actions { margin-bottom: 24px; }
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 42px;
+      padding: 0 14px;
+      border: 1px solid var(--color-border);
+      border-radius: 7px;
+      color: inherit;
+      font-weight: var(--font-weight-semibold);
+      text-decoration: none;
+    }
+    .button:hover { background: var(--surface-raised); }
+    .button-edit { border-color: var(--blue); background: var(--blue); color: #fff; }
+    .button-edit:hover { border-color: #1d4ed8; background: #1d4ed8; }
+    .notice {
+      margin: 0 0 18px;
+      padding: 12px 14px;
+      border: 1px solid var(--success);
+      border-radius: 7px;
+      background: color-mix(in srgb, var(--success) 12%, transparent);
+      color: var(--success);
+    }
+    .panel { border: 1px solid var(--color-border); border-radius: 10px; background: var(--surface); }
+    .panel + .panel { margin-top: 18px; }
+    .panel-header { padding: 18px 24px; border-bottom: 1px solid var(--color-border); }
+    h1 { margin: 0; font-size: clamp(1.35rem, 4vw, 2rem); font-weight: 700; overflow-wrap: anywhere; }
+    h2 { margin: 0; font-size: 1.15rem; }
+    .details { display: grid; gap: 18px; padding: 24px; }
+    dl, dd { margin: 0; }
+    dt {
+      margin-bottom: 6px;
+      color: var(--color-text-secondary);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    .notes, .field-value { white-space: pre-wrap; overflow-wrap: anywhere; }
+    .dates { display: flex; flex-wrap: wrap; gap: 14px 24px; }
+    .status {
+      display: inline-flex;
+      align-items: center;
+      min-height: 25px;
+      padding: 3px 9px;
+      border: 1px solid var(--color-border);
+      border-radius: 999px;
+      color: var(--color-text-secondary);
+      font-size: 13px;
+      white-space: nowrap;
+    }
+    .status.active { border-color: var(--success); color: var(--success); }
+    table { width: 100%; table-layout: fixed; border-collapse: collapse; }
+    .type-column { width: 30%; }
+    th, td {
+      padding: 12px 24px;
+      border-bottom: 1px solid var(--color-border);
+      text-align: left;
+      vertical-align: top;
+      overflow-wrap: anywhere;
+    }
+    th { color: var(--color-text-secondary); font-size: 14px; }
+    tbody tr:last-child > * { border-bottom: 0; }
+    .field-value { font-family: ui-monospace, "SFMono-Regular", Consolas, monospace; }
+    .field-inactive { color: var(--color-text-secondary); }
+    .field-inactive td:first-child, .field-inactive .field-value { text-decoration: line-through; }
+    .field-content { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .field-actions { display: flex; flex-shrink: 0; gap: 6px; }
+    .field-button {
+      display: inline-grid;
+      place-items: center;
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      border: 1px solid var(--color-border);
+      border-radius: 7px;
+      background: transparent;
+      color: var(--color-text-secondary);
+      cursor: pointer;
+    }
+    .field-button:hover { background: var(--surface-raised); color: var(--color-text-primary); }
+    .clipboard-buffer {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .copy-status { margin: 0; }
+    .copy-status:not(:empty) {
+      position: fixed;
+      z-index: 1;
+      right: 16px;
+      bottom: 16px;
+      max-width: calc(100% - 32px);
+      padding: 10px 14px;
+      border: 1px solid var(--color-border);
+      border-radius: 7px;
+      background: var(--surface-raised);
+      pointer-events: none;
+    }
+    .empty-fields { margin: 0; padding: 24px; color: var(--color-text-secondary); text-align: center; }
+
+    @media (max-width: 720px) {
+      main { width: calc(100% - 32px); padding-top: 24px; }
+    }
+    @media (max-width: 520px) {
+      .panel-header, .details, th, td { padding-right: 14px; padding-left: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <%- include("../partials/navigation", { currentSection }) %>
+  <main>
+    <nav class="actions" aria-label="Ações da credencial">
+      <a class="button" href="/passwords">
+        <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+        Voltar
+      </a>
+      <a class="button button-edit" href="/passwords/<%= password.id %>/edit">
+        <i class="fa-solid fa-pencil" aria-hidden="true"></i>
+        Editar
+      </a>
+    </nav>
+
+    <% if (successMessage) { %>
+      <p class="notice" role="status"><%= successMessage %></p>
+    <% } %>
+
+    <section class="panel" aria-labelledby="credentialTitle">
+      <header class="panel-header details-header">
+        <h1 id="credentialTitle"><%= password.title %></h1>
+        <span class="status<%= password.status === 1 ? " active" : "" %>"><%= password.status === 1 ? "Ativo" : "Inativo" %></span>
+      </header>
+      <div class="details">
+        <% if (password.obs && password.obs.trim()) { %>
+          <dl>
+            <dt>Observações</dt>
+            <dd class="notes"><%= password.obs %></dd>
+          </dl>
+        <% } %>
+        <dl class="dates">
+          <% [{ label: "Criado", date: createdAt }, { label: "Atualizado", date: updatedAt }].forEach(({ label, date }) => { %>
+            <div>
+              <dt><%= label %></dt>
+              <dd>
+                <% if (date) { %>
+                  <time datetime="<%= date.iso %>"><%= date.label %></time>
+                <% } else { %>
+                  —
+                <% } %>
+              </dd>
+            </div>
+          <% }) %>
+        </dl>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="fieldsHeading">
+      <header class="panel-header">
+        <h2 id="fieldsHeading">Campos (<%= password.fields.length %>)</h2>
+      </header>
+      <% if (password.fields.length === 0) { %>
+        <p class="empty-fields">Nenhum campo cadastrado.</p>
+      <% } else { %>
+        <table aria-labelledby="fieldsHeading">
+          <colgroup>
+            <col class="type-column">
+            <col>
+          </colgroup>
+          <thead>
+            <tr>
+              <th scope="col">Tipo</th>
+              <th scope="col">Valor</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% password.fields.forEach((field, index) => { %>
+              <% const isPassword = isPasswordLabel(field.type); %>
+              <tr class="<%= field.status === 0 ? "field-inactive" : "" %>">
+                <td><%= field.type %></td>
+                <td>
+                  <div class="field-content">
+                    <% if (isPassword) { %>
+                      <span class="field-value password-mask" aria-hidden="true">••••••••</span>
+                      <span class="field-value" id="password-value-<%= index %>" hidden><%= field.value %></span>
+                    <% } else { %>
+                      <span class="field-value"><%= field.value %></span>
+                    <% } %>
+                    <div class="field-actions">
+                      <% if (isPassword) { %>
+                        <button class="field-button password-toggle" type="button" aria-controls="password-value-<%= index %>" aria-expanded="false" aria-label="Mostrar senha">
+                          <i class="fa-solid fa-eye" aria-hidden="true"></i>
+                        </button>
+                      <% } %>
+                      <button class="field-button copy-button" type="button" data-copy-value="<%= JSON.stringify(field.value) %>" aria-label="Copiar valor de <%= field.type %>" title="Copiar valor">
+                        <i class="fa-solid fa-copy" aria-hidden="true"></i>
+                      </button>
+                    </div>
+                  </div>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      <% } %>
+    </section>
+  </main>
+  <p class="copy-status" role="status"></p>
+  <script>
+    const passwordRevealDurationMs = 5000;
+
+    document.querySelectorAll(".password-toggle").forEach((toggle) => {
+      const passwordValue = document.getElementById(toggle.getAttribute("aria-controls"));
+      const mask = toggle.closest(".field-content").querySelector(".password-mask");
+      const icon = toggle.querySelector("i");
+      let hideTimer;
+
+      function setPasswordVisible(visible) {
+        window.clearTimeout(hideTimer);
+        passwordValue.hidden = !visible;
+        mask.hidden = visible;
+        toggle.setAttribute("aria-expanded", String(visible));
+        toggle.setAttribute("aria-label", visible ? "Ocultar senha" : "Mostrar senha");
+        icon.className = visible ? "fa-solid fa-eye-slash" : "fa-solid fa-eye";
+
+        if (visible) {
+          hideTimer = window.setTimeout(() => setPasswordVisible(false), passwordRevealDurationMs);
+        }
+      }
+
+      toggle.addEventListener("click", () => setPasswordVisible(passwordValue.hidden));
+    });
+
+    async function copyValue(value) {
+      if (navigator.clipboard?.writeText) {
+        try {
+          await navigator.clipboard.writeText(value);
+          return;
+        } catch {
+          // Try selection-based copying if the Clipboard API refuses the write.
+        }
+      }
+
+      const previousFocus = document.activeElement;
+      const buffer = document.createElement("textarea");
+      buffer.className = "clipboard-buffer";
+      buffer.readOnly = true;
+      buffer.tabIndex = -1;
+      buffer.value = value;
+      buffer.addEventListener("copy", (event) => {
+        if (!event.clipboardData) return;
+        event.clipboardData.setData("text/plain", value);
+        event.preventDefault();
+      });
+      document.body.append(buffer);
+
+      try {
+        buffer.focus({ preventScroll: true });
+        buffer.select();
+        if (!document.execCommand("copy")) {
+          throw new Error("Não foi possível copiar.");
+        }
+      } finally {
+        buffer.remove();
+        previousFocus?.focus({ preventScroll: true });
+      }
+    }
+
+    const copyStatus = document.querySelector(".copy-status");
+    let copyStatusTimer;
+
+    document.querySelectorAll(".copy-button").forEach((button) => {
+      button.addEventListener("click", async () => {
+        let message = "Copiado";
+        try {
+          await copyValue(JSON.parse(button.dataset.copyValue));
+        } catch {
+          message = "Não foi possível copiar.";
+        }
+
+        window.clearTimeout(copyStatusTimer);
+        copyStatus.textContent = message;
+        copyStatusTimer = window.setTimeout(() => { copyStatus.textContent = ""; }, 3500);
+      });
+    });
+  </script>
+</body>
+</html>
