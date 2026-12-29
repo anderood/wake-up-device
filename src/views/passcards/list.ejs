@@ -168,7 +168,7 @@
         <span class="visually-hidden">Buscar por título</span>
         <input id="searchInput" type="search" value="<%= searchTerm %>" placeholder="Buscar por título..." autocomplete="off">
       </label>
-      <a class="button button-primary" href="/passwords/create">
+      <a class="button button-primary" href="/passcards/create">
         <i class="fa-solid fa-plus" aria-hidden="true"></i>
         Adicionar senha
       </a>
@@ -190,7 +190,7 @@
           <% } %>
           <% passcards.forEach((passcard) => { %>
             <tr>
-              <td><a class="title-link" href="/passwords/<%= passcard.id %>/view"><%= passcard.title %></a></td>
+              <td><a class="title-link" href="/passcards/<%= passcard.id %>/view"><%= passcard.title %></a></td>
               <td class="count"><%= passcard.fieldCount %></td>
               <td><span class="status <%= passcard.status === 1 ? "active" : "inactive" %>"><%= passcard.status === 1 ? "Ativo" : "Inativo" %></span></td>
               <td class="action-cell">
@@ -257,7 +257,7 @@
         const titleCell = document.createElement("td");
         const title = document.createElement("a");
         title.className = "title-link";
-        title.href = `/passwords/${encodeURIComponent(password.id)}/view`;
+        title.href = `/passcards/${encodeURIComponent(password.id)}/view`;
         title.textContent = password.title;
         titleCell.append(title);
 
@@ -288,7 +288,7 @@
     }
 
     async function loadPasswords(page = 1) {
-      const url = new URL("/api/passwords", window.location.origin);
+      const url = new URL("/api/passcards", window.location.origin);
       const query = searchInput.value.trim();
       if (query) url.searchParams.set("q", query);
       url.searchParams.set("page", page);
@@ -320,7 +320,7 @@
 
       button.disabled = true;
       try {
-        const response = await fetch(`/api/passwords/${encodeURIComponent(button.dataset.id)}`, {
+        const response = await fetch(`/api/passcards/${encodeURIComponent(button.dataset.id)}`, {
           method: "DELETE",
           headers: { Accept: "application/json" }
         });

@@ -91,14 +91,14 @@ pois ele pode bloquear ICMP.
 
 ## Passcards
 
-O modulo **Passcards** esta disponivel em `/passwords` e possui uma listagem
+O modulo **Passcards** esta disponivel em `/passcards` e possui uma listagem
 paginarizada com busca por titulo, quantidade de campos, status e
-exclusao confirmada. O cadastro e a edicao ficam em `/passwords/create` e
-`/passwords/:id/edit`.
+exclusao confirmada. O cadastro, a consulta e a edicao ficam em
+`/passcards/create`, `/passcards/:id/view` e `/passcards/:id/edit`.
 
 Cada ficha pode conter observacoes, status geral e campos personalizados
 ordenados. Cada campo possui rotulo, valor e status independente. A API esta
-disponivel em `/api/passwords` e aceita cadastrar fichas sem grupos.
+disponivel em `/api/passcards` e aceita cadastrar fichas sem grupos.
 
 Configure `PASSCARD_ENCRYPTION_KEY` com um segredo persistente para armazenar os
 valores dos campos usando AES-256-GCM. Sem essa variavel, o recurso continua

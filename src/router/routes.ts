@@ -8,11 +8,11 @@ const passcardsController = new PasscardsController();
 const router = express.Router();
 
 router.get("/", apiController.index);
-router.get("/passwords", passcardsController.list.bind(passcardsController));
-router.get("/passwords/:id", passcardsController.show.bind(passcardsController));
-router.post("/passwords", passcardsController.store.bind(passcardsController));
-router.patch("/passwords/:id", passcardsController.update.bind(passcardsController));
-router.put("/passwords/:id", passcardsController.update.bind(passcardsController));
-router.delete("/passwords/:id", passcardsController.destroy.bind(passcardsController));
+router.get("/passcards", passcardsController.list.bind(passcardsController));
+router.get("/passcards/:id", passcardsController.show.bind(passcardsController));
+router.post("/passcards", passcardsController.store.bind(passcardsController));
+router.patch("/passcards/:id", passcardsController.update.bind(passcardsController));
+router.put("/passcards/:id", passcardsController.update.bind(passcardsController));
+router.delete("/passcards/:id", passcardsController.destroy.bind(passcardsController));
 
 export default router;

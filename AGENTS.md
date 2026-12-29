@@ -84,20 +84,20 @@ routes, schema, runtime behavior, or verification commands change.
   `{ online: boolean }`.
 - `DELETE /device/:id`: permanently delete a device and return `204`.
 - `GET /device`: placeholder endpoint that returns `501`.
-- `GET /passwords`: render the Passcards list.
-- `GET /passwords/create`: render the Passcards creation form.
-- `GET /passwords/:id/view`: render the read-only Passcard details.
-- `GET /passwords/:id/edit`: render the Passcards edit form.
-- `GET /passwords/:id`: redirect to the details page for compatibility.
+- `GET /passcards`: render the Passcards list.
+- `GET /passcards/create`: render the Passcards creation form.
+- `GET /passcards/:id/view`: render the read-only Passcard details.
+- `GET /passcards/:id/edit`: render the Passcards edit form.
+- `GET /passcards/:id`: redirect to the details page.
 - `GET /api`: return the current welcome JSON response.
-- `GET /api/passwords`: list passcards with title search and pagination,
+- `GET /api/passcards`: list passcards with title search and pagination,
   including group labels and current field counts.
-- `GET /api/passwords/:id`: return a passcard and its active decrypted fields.
-- `POST /api/passwords`: create a passcard and its validated fields; group IDs
+- `GET /api/passcards/:id`: return a passcard and its active decrypted fields.
+- `POST /api/passcards`: create a passcard and its validated fields; group IDs
   are optional.
-- `PATCH /api/passwords/:id` and `PUT /api/passwords/:id`: update a passcard;
+- `PATCH /api/passcards/:id` and `PUT /api/passcards/:id`: update a passcard;
   submitted fields replace the active field versions.
-- `DELETE /api/passwords/:id`: permanently delete a passcard and all field
+- `DELETE /api/passcards/:id`: permanently delete a passcard and all field
   versions.
 
 There is no CSV import route, file upload middleware, JSON API for device CRUD,

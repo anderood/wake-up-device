@@ -16,10 +16,10 @@ router.post("/device/:id/update", homeController.update);
 router.post("/device/:id/wake", homeController.wake);
 router.post("/device/:id/ping", homeController.ping);
 router.delete("/device/:id", homeController.destroy);
-router.get("/passwords", passcardsController.webIndex.bind(passcardsController));
-router.get("/passwords/create", passcardsController.webCreate.bind(passcardsController));
-router.get("/passwords/:id/view", passcardsController.webShow.bind(passcardsController));
-router.get("/passwords/:id/edit", passcardsController.webEdit.bind(passcardsController));
-router.get("/passwords/:id", passcardsController.webRedirect.bind(passcardsController));
+router.get("/passcards", passcardsController.webIndex.bind(passcardsController));
+router.get("/passcards/create", passcardsController.webCreate.bind(passcardsController));
+router.get("/passcards/:id/view", passcardsController.webShow.bind(passcardsController));
+router.get("/passcards/:id/edit", passcardsController.webEdit.bind(passcardsController));
+router.get("/passcards/:id", passcardsController.webRedirect.bind(passcardsController));
 
 export default router;

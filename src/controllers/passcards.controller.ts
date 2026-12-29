@@ -377,7 +377,7 @@ export default class PasscardsController {
             return res.status(400).send("Password card not found.");
         }
 
-        return res.redirect(`/passwords/${id}/view`);
+        return res.redirect(`/passcards/${id}/view`);
     }
 
     async list(req: Request, res: Response) {

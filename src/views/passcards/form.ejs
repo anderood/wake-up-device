@@ -144,7 +144,7 @@
 <body>
   <%- include("../partials/navigation", { currentSection }) %>
   <main>
-    <a class="back-link" id="backLink" href="/passwords">
+    <a class="back-link" id="backLink" href="/passcards">
       <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
       Voltar
     </a>
@@ -423,7 +423,7 @@
       };
 
       try {
-        const response = await fetch(isEdit ? `/api/passwords/${encodeURIComponent(passwordId)}` : "/api/passwords", {
+        const response = await fetch(isEdit ? `/api/passcards/${encodeURIComponent(passwordId)}` : "/api/passcards", {
           method: isEdit ? "PATCH" : "POST",
           headers: { "Content-Type": "application/json", Accept: "application/json" },
           body: JSON.stringify(payload)
@@ -434,7 +434,7 @@
         }
         const result = await response.json();
         dirty = false;
-        window.location.href = `/passwords/${encodeURIComponent(result.password.id)}/view?saved=1`;
+        window.location.href = `/passcards/${encodeURIComponent(result.password.id)}/view?saved=1`;
       } catch (error) {
         showGeneralError(error instanceof Error ? error.message : "Não foi possível salvar a senha.");
       } finally {
